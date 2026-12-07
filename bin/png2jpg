@@ -2,7 +2,7 @@
 #
 # https://github.com/mitchweaver/bin
 #
-# batch convert png to jpg and strip metadata
+# batch convert png/webp to jpg and strip metadata
 # works given arguments or piped filenames
 #
 # note: mangles spaces, fix later
@@ -20,12 +20,21 @@ for file in "$@" ; do
     printf '[*] PROCESSING: %s\n' "$file"
 
     case $file in
-        *.png)
-            convert "$file" "${file%png}"jpg &&
-            jpegoptim -s "${file%png}"jpg &&
+        *.png|*.webp)
+            if [ "${file##*.}" = png ] ; then
+                ext=png
+            elif [ "${file##*.}" = webp ] ; then
+                ext=webp
+            fi
+
+            convert "$file" "${file%$ext}"jpg &&
+            jpegoptim -s "${file%$ext}"jpg &&
             rm "$file"
+
+            unset ext
             ;;
         *)
-            >&2 printf 'Not a PNG file: %s\n' "$file"
+            >&2 printf 'Not a png or webp: %s\n' "$file"
     esac
 done
+

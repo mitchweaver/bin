@@ -1,0 +1,23 @@
+#!/bin/sh
+#
+# flatpak firefox wrapper to be put in $BROWSER
+#
+
+if command -v wayland-info >/dev/null ; then
+    export XDG_SESSION_TYPE=wayland
+    export QT_QPA_PLATFORM=wayland
+    export ELECTRON_OZONE_PLATFORM_HINT=wayland
+    export MOZ_ENABLE_WAYLAND=1
+    export _JAVA_AWT_WM_NONREPARENTING=1
+fi
+
+if flatpak list | grep io.gitlab.librewolf-community ; then
+    exec /usr/bin/flatpak run io.gitlab.librewolf-community -- "$@"
+elif flatpak list | grep io.github.ungoogled_software.ungoogled_chromium ; then
+    exec /usr/bin/flatpak run io.github.ungoogled_software.ungoogled_chromium -- "$@"
+else
+    if command -v librewolf ; then
+        exec /usr/bin/librewolf -- "$@"
+    fi
+fi
+
